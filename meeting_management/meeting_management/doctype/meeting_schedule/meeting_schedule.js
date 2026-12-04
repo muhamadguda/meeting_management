@@ -273,3 +273,21 @@ frappe.ui.form.on('Meeting Schedule', Object.assign({}, elevatemeet_department_e
 		}
 	}
 }));
+// ElevateMeet (4 Dec 2026, user): Action Items > Responsible shows the employee's NAME, not the ID (3027).
+// The link still stores the ID; only what is shown changes (Frappe shows a link's cached title when it has one).
+function elevatemeet_responsible_names(frm) {
+	const ids = [...new Set((frm.doc.actionables || []).map((r) => r.responsible).filter((x) => x && !frappe.utils.get_link_title("Employee", x)))];
+	if (!ids.length) return;
+	frappe.call({ method: "meeting_management.elevatemeet.employee_names", args: { ids }, type: "GET" }).then((r) => {
+		Object.entries(r.message || {}).forEach(([id, name]) => frappe.utils.add_link_title("Employee", id, name));
+		frm.refresh_field("actionables");
+	});
+}
+
+frappe.ui.form.on("Meeting Schedule", {
+	refresh: elevatemeet_responsible_names,
+});
+
+frappe.ui.form.on("Meeting Actionable", {
+	responsible(frm) { elevatemeet_responsible_names(frm); },
+});

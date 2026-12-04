@@ -830,3 +830,17 @@ def my_meetings():
 		if r.meeting_arranged_by == user and r.status != "Cancelled" and get_datetime(r.scheduled_to or r.scheduled_from) < now_datetime() and not r.notes:
 			out["notes_due"].append(r)
 	return out
+
+
+@frappe.whitelist()
+def employee_names(ids):
+	"""4 Dec 2026 (user): Action Items show the Responsible's name instead of the ID. Anyone who can read meetings gets
+	the names of the employees they pick there (ElevateMeet users can't always read Employee records)."""
+	if not frappe.has_permission("Meeting Schedule", "read"):
+		frappe.throw("Not permitted", frappe.PermissionError)
+	ids = frappe.parse_json(ids) if isinstance(ids, str) else ids
+	ids = [str(x) for x in (ids or [])][:200]
+	if not ids:
+		return {}
+	rows = frappe.get_all("Employee", filters={"name": ["in", ids]}, fields=["name", "employee_name"], ignore_permissions=True)
+	return {r.name: r.employee_name for r in rows if r.employee_name}

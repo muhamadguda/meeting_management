@@ -123,10 +123,8 @@ doc_events = {
 		"on_update": "meeting_management.elevatemeet.follow_event",
 	},
 	"DocShare": {"after_insert": "meeting_management.elevatemeet.event_share_attendee"},
-	"Interview": {
-		"after_insert": "meeting_management.elevatemeet.interview_meeting",
-		"on_update": "meeting_management.elevatemeet.interview_meeting",
-	},
+	# user, 9 Dec 2026: "turn it off" - interviews no longer become ElevateMeet meetings (the 3 made so far are kept).
+	# To turn it back on, put back: "Interview": {"after_insert"/"on_update": "meeting_management.elevatemeet.interview_meeting"}
 	"Meeting Schedule": {
 		"validate": "meeting_management.elevatemeet.schedule_validate",
 		"on_update": "meeting_management.elevatemeet.schedule_on_update",
